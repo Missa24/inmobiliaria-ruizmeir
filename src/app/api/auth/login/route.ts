@@ -1,65 +1,49 @@
-import { NextRequest, NextResponse } from "next/server";
+import {
+    NextRequest,
+} from "next/server";
 
-import { AppDataSource } from "@/database/data-source";
-import { LoginDto } from "@/modulos/auth/dto/login.dto";
-import { authService } from "@/modulos/auth/auth.container";
+
 import { initializeDatabase } from "@/database/initialize-database";
 
-export const runtime = "nodejs";
+import { RespuestaApi } from "@/comunes/respuestas/respuesta.api";
+import { LoginDto } from "@/modulos/auth/dto/login.dto";
+import { authService } from "@/modulos/auth/auth.container";
+import { manejarRespuesta } from "@/comunes/interceptor/interceptor.api";
 
-export async function POST(request: NextRequest) {
+async function login(request: NextRequest) {
 
-    try {
-        const body = await request.json();
+    await initializeDatabase();
 
-        const validation = LoginDto.safeParse(body);
+    const body = await request.json();
 
-        if (!validation.success) {
-            return NextResponse.json(
-                {
-                    message: "Datos inválidos",
-                    errors: validation.error.flatten().fieldErrors,
-                },
-                { status: 400 }
-            );
-        }
+    const validation = LoginDto.safeParse(body);
 
-        await initializeDatabase();
-
-        const result = await authService.login(validation.data);
-
-        const response = NextResponse.json({
-            message: "Inicio de sesión exitoso",
-            data: {
-                user: result.user,
-            },
-        });
-
-        response.cookies.set("access_token", result.token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-            maxAge: 60 * 60 * 8,
-        });
-
-        return response;
-
-    } catch (error) {
-
-        const message = error instanceof Error
-            ? error.message
-            : "Error interno del servidor";
-
-        if (message === "Credenciales incorrectas" || message === "Usuario inactivo") {
-            return NextResponse.json({ message }, { status: 401 });
-        }
-
-        console.error("LOGIN_ERROR:", error);
-
-        return NextResponse.json(
-            { message: "Error interno del servidor" },
-            { status: 500 }
+    if (!validation.success) {
+        return RespuestaApi.error(
+            "Datos de entrada inválidos",
+            400,
+            validation.error.flatten().fieldErrors
         );
     }
+
+    const result = await authService.login(validation.data);
+
+    const response = RespuestaApi.exito(
+        {
+            user: result.user,
+        },
+        "Inicio de sesión exitoso"
+    );
+
+    response.cookies.set("access_token", result.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 8,
+    });
+
+    return response;
 }
+
+export const POST = manejarRespuesta(login);

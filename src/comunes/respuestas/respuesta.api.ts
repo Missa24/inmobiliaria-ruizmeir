@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 
 interface OpcionesRespuesta<T> {
@@ -9,6 +8,7 @@ interface OpcionesRespuesta<T> {
 }
 
 export class RespuestaApi {
+
     static exito<T>(
         data: T,
         message = "Operación realizada correctamente",
@@ -25,10 +25,10 @@ export class RespuestaApi {
         );
     }
 
-    static error(
+    static error<T = null>(
         message: string,
         statusCode = 500,
-        data: null = null
+        data: T | null = null
     ) {
         return NextResponse.json(
             {
@@ -36,7 +36,7 @@ export class RespuestaApi {
                 message,
                 data,
                 statusCode,
-            },
+            } satisfies OpcionesRespuesta<T>,
             { status: statusCode }
         );
     }

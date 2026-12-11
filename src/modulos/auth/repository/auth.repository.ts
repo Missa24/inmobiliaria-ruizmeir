@@ -12,6 +12,7 @@ export class AuthRepository implements IAuthRepository {
 
         return this.repository
             .createQueryBuilder("usuario")
+            .addSelect("usuario.contrasena")
             .leftJoinAndSelect("usuario.rol", "rol")
             .where(
                 "usuario.correoElectronico = :correoElectronico",

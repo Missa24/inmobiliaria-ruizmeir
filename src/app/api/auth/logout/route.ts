@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 
+import { RespuestaApi } from "@/comunes/respuestas/respuesta.api";
+
 export async function POST() {
 
-    const response = NextResponse.json({
-        message: "Sesión cerrada correctamente",
-    });
+    const response = RespuestaApi.exito(
+        null,
+        "Sesión cerrada correctamente"
+    );
 
     response.cookies.set("access_token", "", {
         httpOnly: true,

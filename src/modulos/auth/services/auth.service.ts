@@ -5,7 +5,7 @@ import { AuthResponseDto } from "../dto/auth-response.dto";
 
 import { generateToken } from "@/lib/jwt";
 import { AuthRepository } from "../repository/auth.repository";
-
+import { AppError } from "@/comunes/errores/app.error";
 export class AuthService {
 
     constructor(
@@ -18,16 +18,16 @@ export class AuthService {
             data.correoElectronico
         );
         if (!usuario) {
-            throw new Error("Credenciales incorrectas");
+            throw new AppError("Credenciales incorrectas", 401);
         }
         if (usuario.estado !== "ACTIVO" || usuario.deletedAt !== null) {
-            throw new Error("Usuario inactivo");
+            throw new AppError("Usuario inactivo", 401);
         }
 
         const passwordValid = await bcrypt.compare(data.contrasena, usuario.contrasena);
 
         if (!passwordValid) {
-            throw new Error("Credenciales incorrectas");
+            throw new AppError("Usuario inactivo", 401);
         }
 
         const token = await generateToken(usuario.id);

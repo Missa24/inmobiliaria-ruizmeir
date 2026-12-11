@@ -38,7 +38,6 @@ export class Usuario extends BaseEntity {
         name: "contrasena",
         type: "varchar",
         length: 255,
-        select: false,
     })
     contrasena!: string;
 

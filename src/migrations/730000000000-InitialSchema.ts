@@ -1,5 +1,5 @@
 
-import {
+import type {
   MigrationInterface,
   QueryRunner,
 } from "typeorm";
