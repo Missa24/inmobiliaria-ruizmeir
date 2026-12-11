@@ -1,24 +1,27 @@
-import {
-    NextRequest,
-    NextResponse,
-} from "next/server";
 
+import { NextRequest, NextResponse } from "next/server";
 import { RespuestaApi } from "../respuestas/respuesta.api";
 import { AppError } from "../errores/app.error";
 
-type Manejador = (
-    request: NextRequest
+type Manejador<TContext = unknown> = (
+    request: NextRequest,
+    context: TContext
 ) => Promise<NextResponse>;
 
-export function manejarRespuesta(
-    manejador: Manejador
-): Manejador {
+export function manejarRespuesta<TContext = unknown>(
+    manejador: Manejador<TContext>
+) {
+    return async (
+        request: NextRequest,
+        context: TContext
+    ): Promise<NextResponse> => {
 
-    return async (request) => {
         try {
-            return await manejador(request);
+            return await manejador(request, context);
 
         } catch (error) {
+
+            console.error("Error en API:", error);
 
             if (error instanceof AppError) {
                 return RespuestaApi.error(
@@ -26,8 +29,6 @@ export function manejarRespuesta(
                     error.statusCode
                 );
             }
-
-            console.error("Error en API:", error);
 
             return RespuestaApi.error(
                 "Error interno del servidor",
